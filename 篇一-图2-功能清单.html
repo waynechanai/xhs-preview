@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    width: 1080px; height: 1080px;
+    background: #f8f9fa;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    overflow: hidden;
+  }
+  .card {
+    background: #ffffff;
+    border-radius: 32px;
+    padding: 80px 100px;
+    width: 880px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.08);
+  }
+  .title {
+    font-size: 44px;
+    font-weight: 900;
+    color: #1a1a2e;
+    margin-bottom: 56px;
+    text-align: center;
+  }
+  .title span { color: #e94560; }
+  .item {
+    display: flex;
+    align-items: center;
+    padding: 24px 0;
+    border-bottom: 1px solid #f0f0f0;
+    gap: 24px;
+  }
+  .item:last-of-type { border-bottom: none; }
+  .check {
+    width: 48px; height: 48px;
+    background: #e8f5e9;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+  }
+  .item-text {
+    font-size: 34px;
+    color: #333;
+    font-weight: 500;
+  }
+  .footer {
+    margin-top: 48px;
+    text-align: center;
+    font-size: 26px;
+    color: #999;
+    font-style: italic;
+  }
+  .footer span { color: #e94560; font-style: normal; font-weight: 700; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="title">Claude Code 能替你<span>干这些</span></div>
+    <div class="item">
+      <div class="check">✅</div>
+      <div class="item-text">自然语言生成 docx / Excel / PPT</div>
+    </div>
+    <div class="item">
+      <div class="check">✅</div>
+      <div class="item-text">接管飞书，自动建文档和多维表格</div>
+    </div>
+    <div class="item">
+      <div class="check">✅</div>
+      <div class="item-text">一句话跑通 SEO 博客大纲</div>
+    </div>
+    <div class="item">
+      <div class="check">✅</div>
+      <div class="item-text">批量处理重复工作流</div>
+    </div>
+    <div class="footer">不是在用 AI 聊天，是在让 AI <span>替你干活</span></div>
+  </div>
+</body>
+</html>

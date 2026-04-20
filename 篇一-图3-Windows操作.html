@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    width: 1080px; height: 1080px;
+    background: #0d1117;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    font-family: 'Courier New', 'PingFang SC', monospace;
+    overflow: hidden;
+  }
+  .terminal {
+    width: 880px;
+    background: #161b22;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 0 60px rgba(0,255,100,0.1);
+  }
+  .terminal-bar {
+    background: #21262d;
+    padding: 20px 28px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .btn { width: 18px; height: 18px; border-radius: 50%; }
+  .btn.red { background: #ff5f57; }
+  .btn.yellow { background: #febc2e; }
+  .btn.green { background: #28c840; }
+  .terminal-title {
+    color: #8b949e;
+    font-size: 22px;
+    margin-left: 16px;
+    font-family: 'PingFang SC', sans-serif;
+  }
+  .terminal-body { padding: 48px 56px; }
+  .title-text {
+    color: #58a6ff;
+    font-size: 32px;
+    font-family: 'PingFang SC', sans-serif;
+    font-weight: 700;
+    margin-bottom: 48px;
+    letter-spacing: 2px;
+  }
+  .step {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 36px;
+    gap: 24px;
+  }
+  .step-num {
+    color: #28c840;
+    font-size: 28px;
+    font-weight: 700;
+    min-width: 48px;
+  }
+  .step-content { flex: 1; }
+  .step-label {
+    color: #8b949e;
+    font-size: 24px;
+    font-family: 'PingFang SC', sans-serif;
+    margin-bottom: 8px;
+  }
+  .step-code {
+    color: #e6edf3;
+    font-size: 30px;
+    background: #0d1117;
+    padding: 12px 20px;
+    border-radius: 8px;
+    border-left: 3px solid #28c840;
+  }
+  .step-code span { color: #ffa657; }
+  .divider { border: none; border-top: 1px solid #21262d; margin: 40px 0; }
+  .success {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .success-icon { font-size: 36px; }
+  .success-text {
+    color: #28c840;
+    font-size: 30px;
+    font-family: 'PingFang SC', sans-serif;
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+  <div class="terminal">
+    <div class="terminal-bar">
+      <div class="btn red"></div>
+      <div class="btn yellow"></div>
+      <div class="btn green"></div>
+      <div class="terminal-title">Windows 用户召唤 Claude 三步走</div>
+    </div>
+    <div class="terminal-body">
+      <div class="title-text">$ 召唤 Claude Code</div>
+      <div class="step">
+        <div class="step-num">01</div>
+        <div class="step-content">
+          <div class="step-label">右键打开终端</div>
+          <div class="step-code">右键文件夹 → <span>在此处打开终端</span></div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <div class="step-content">
+          <div class="step-label">定位到项目文件夹</div>
+          <div class="step-code"><span>cd</span> + 空格 + 拖入文件夹 → 回车</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <div class="step-content">
+          <div class="step-label">召唤 Claude</div>
+          <div class="step-code">输入 <span>claude</span> → 回车</div>
+        </div>
+      </div>
+      <hr class="divider">
+      <div class="success">
+        <div class="success-icon">🐙</div>
+        <div class="success-text">看到小章鱼 = 成功，可以开始了</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

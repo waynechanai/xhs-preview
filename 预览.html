@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小红书预览</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #f5f5f5;
+    font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    display: flex;
+    justify-content: center;
+    padding: 40px 20px;
+    gap: 40px;
+  }
+
+  /* 左侧导航 */
+  .sidebar {
+    width: 200px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 40px;
+    height: fit-content;
+  }
+  .sidebar h3 {
+    font-size: 14px;
+    color: #999;
+    margin-bottom: 16px;
+    letter-spacing: 2px;
+  }
+  .nav-item {
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    color: #333;
+    cursor: pointer;
+    margin-bottom: 6px;
+    transition: all 0.2s;
+  }
+  .nav-item:hover { background: #fff; }
+  .nav-item.active { background: #ff2442; color: #fff; font-weight: 600; }
+
+  /* 主内容区 */
+  .main { flex: 1; max-width: 480px; }
+
+  /* 帖子卡片 */
+  .post {
+    background: #fff;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 40px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  }
+
+  /* 顶部用户信息 */
+  .post-header {
+    display: flex;
+    align-items: center;
+    padding: 16px 20px;
+    gap: 12px;
+  }
+  .avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ff2442, #ff6b6b);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff;
+    font-size: 18px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .user-info { flex: 1; }
+  .username { font-size: 15px; font-weight: 600; color: #333; }
+  .post-time { font-size: 12px; color: #999; margin-top: 2px; }
+  .follow-btn {
+    background: #ff2442;
+    color: #fff;
+    border: none;
+    border-radius: 20px;
+    padding: 6px 18px;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  /* 图片轮播 */
+  .slider-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+    overflow: hidden;
+    background: #000;
+  }
+  .slides {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.35s cubic-bezier(0.4,0,0.2,1);
+  }
+  .slide {
+    width: 100%;
+    height: 100%;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .slide iframe {
+    width: 1080px;
+    height: 1080px;
+    border: none;
+    transform-origin: top left;
+    display: block;
+    pointer-events: none;
+  }
+
+  /* 图片计数 */
+  .slide-counter {
+    position: absolute;
+    top: 14px; right: 16px;
+    background: rgba(0,0,0,0.45);
+    color: #fff;
+    font-size: 13px;
+    padding: 4px 12px;
+    border-radius: 12px;
+  }
+
+  /* 左右箭头 */
+  .arrow {
+    position: absolute;
+    top: 50%; transform: translateY(-50%);
+    width: 36px; height: 36px;
+    background: rgba(255,255,255,0.9);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    font-size: 16px;
+    color: #333;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    z-index: 10;
+    user-select: none;
+    transition: opacity 0.2s;
+  }
+  .arrow:hover { background: #fff; }
+  .arrow.left { left: 12px; }
+  .arrow.right { right: 12px; }
+  .arrow.hidden { opacity: 0; pointer-events: none; }
+
+  /* 底部点点 */
+  .dots {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    padding: 12px 0 4px;
+  }
+  .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #ddd;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+  .dot.active { background: #ff2442; width: 18px; border-radius: 3px; }
+
+  /* 正文区 */
+  .post-body { padding: 16px 20px 20px; }
+  .post-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin-bottom: 10px;
+    line-height: 1.5;
+  }
+  .post-text {
+    font-size: 14px;
+    color: #555;
+    line-height: 1.8;
+    white-space: pre-line;
+  }
+  .post-text .tag { color: #ff2442; font-weight: 500; }
+  .read-more {
+    color: #999;
+    font-size: 14px;
+    cursor: pointer;
+    margin-top: 6px;
+    display: inline-block;
+  }
+
+  /* 标签 */
+  .hashtags {
+    margin-top: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .hashtag {
+    background: #fff0f2;
+    color: #ff2442;
+    font-size: 13px;
+    padding: 4px 12px;
+    border-radius: 12px;
+  }
+
+  /* 互动栏 */
+  .post-actions {
+    display: flex;
+    align-items: center;
+    padding: 12px 20px 16px;
+    border-top: 1px solid #f5f5f5;
+    gap: 24px;
+  }
+  .action {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #999;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .action:hover { color: #ff2442; }
+  .action .icon { font-size: 20px; }
+  .action-spacer { flex: 1; }
+
+  /* 评论区 */
+  .comments {
+    padding: 0 20px 16px;
+    border-top: 1px solid #f5f5f5;
+  }
+  .comment {
+    display: flex;
+    gap: 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid #f9f9f9;
+  }
+  .comment:last-child { border-bottom: none; }
+  .comment-avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+  }
+  .comment-content { flex: 1; }
+  .comment-user { font-size: 13px; font-weight: 600; color: #333; margin-bottom: 4px; }
+  .comment-text { font-size: 13px; color: #555; line-height: 1.6; }
+  .comment-like {
+    display: flex; flex-direction: column;
+    align-items: center; gap: 2px;
+    color: #ccc; font-size: 12px;
+    cursor: pointer;
+  }
+  .comment-like .icon { font-size: 16px; }
+</style>
+</head>
+<body>
+
+<!-- 侧边导航 -->
+<div class="sidebar">
+  <h3>目录</h3>
+  <div class="nav-item active" onclick="scrollToPost(0)">篇一：老板不告诉你的</div>
+  <div class="nav-item" onclick="scrollToPost(1)">篇二：白装了警告</div>
+  <div class="nav-item" onclick="scrollToPost(2)">篇三：不懂代码也能用</div>
+</div>
+
+<!-- 主内容 -->
+<div class="main" id="main">
+
+  <!-- 帖子一 -->
+  <div class="post" id="post-0">
+    <div class="post-header">
+      <div class="avatar">T</div>
+      <div class="user-info">
+        <div class="username">Terry_超大只猩猩</div>
+        <div class="post-time">刚刚 · 深圳</div>
+      </div>
+      <button class="follow-btn">+ 关注</button>
+    </div>
+
+    <div class="slider-wrap" id="slider-0">
+      <div class="slides" id="slides-0">
+        <div class="slide"><iframe src="篇一-图1-封面.html" id="iframe-0-0"></iframe></div>
+        <div class="slide"><iframe src="篇一-图2-功能清单.html" id="iframe-0-1"></iframe></div>
+        <div class="slide"><iframe src="篇一-图3-Windows操作.html" id="iframe-0-2"></iframe></div>
+      </div>
+      <div class="slide-counter" id="counter-0">1 / 3</div>
+      <div class="arrow left hidden" id="left-0" onclick="slide(0,-1)">‹</div>
+      <div class="arrow right" id="right-0" onclick="slide(0,1)">›</div>
+    </div>
+    <div class="dots" id="dots-0">
+      <div class="dot active" onclick="goTo(0,0)"></div>
+      <div class="dot" onclick="goTo(0,1)"></div>
+      <div class="dot" onclick="goTo(0,2)"></div>
+    </div>
+
+    <div class="post-body">
+      <div class="post-title">跨境老板不会告诉你的 Claude Code 用法</div>
+      <div class="post-text">我最近参加了一个 Claude Code 训练营，发现一件事——
+
+真正会用的人，根本不在乎封号问题
+因为他们压根没登录官方账号，用的是 API 接入
+稳定、不限速、彻底不用担心封号 ✅
+
+而且他们用 Claude Code 干的事，细思极恐：
+自然语言生成 docx / Excel / PPT
+接管飞书，自动新建文档和多维表格
+一句话跑通 SEO 博客大纲...</div>
+      <span class="read-more">展开全文 ∨</span>
+      <div class="hashtags">
+        <span class="hashtag">#Claude Code</span>
+        <span class="hashtag">#出海工具</span>
+        <span class="hashtag">#AI自动化</span>
+        <span class="hashtag">#跨境电商</span>
+      </div>
+    </div>
+
+    <div class="post-actions">
+      <div class="action"><span class="icon">❤️</span> 2.4k</div>
+      <div class="action"><span class="icon">⭐</span> 1.8k</div>
+      <div class="action"><span class="icon">💬</span> 386</div>
+      <div class="action-spacer"></div>
+      <div class="action"><span class="icon">↗️</span></div>
+    </div>
+
+    <div class="comments">
+      <div class="comment">
+        <div class="comment-avatar" style="background:#ff6b6b">花</div>
+        <div class="comment-content">
+          <div class="comment-user">杨利花_Iris</div>
+          <div class="comment-text">情绪价值拉满，我真的感觉我好像很能耐一样 😂</div>
+        </div>
+        <div class="comment-like"><span class="icon">🤍</span>88</div>
+      </div>
+      <div class="comment">
+        <div class="comment-avatar" style="background:#4ecdc4">E</div>
+        <div class="comment-content">
+          <div class="comment-user">Eric</div>
+          <div class="comment-text">wow wow wow good，我感觉自己又可以了！上瘾的</div>
+        </div>
+        <div class="comment-like"><span class="icon">🤍</span>64</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 帖子二 -->
+  <div class="post" id="post-1">
+    <div class="post-header">
+      <div class="avatar">T</div>
+      <div class="user-info">
+        <div class="username">Terry_超大只猩猩</div>
+        <div class="post-time">1小时前 · 深圳</div>
+      </div>
+      <button class="follow-btn">+ 关注</button>
+    </div>
+
+    <div class="slider-wrap" id="slider-1">
+      <div class="slides" id="slides-1">
+        <div class="slide"><iframe src="篇二-图1-封面警告.html" id="iframe-1-0"></iframe></div>
+        <div class="slide"><iframe src="篇二-图2-三个错误.html" id="iframe-1-1"></iframe></div>
+        <div class="slide"><iframe src="篇二-图3-Mac对比Windows.html" id="iframe-1-2"></iframe></div>
+      </div>
+      <div class="slide-counter" id="counter-1">1 / 3</div>
+      <div class="arrow left hidden" id="left-1" onclick="slide(1,-1)">‹</div>
+      <div class="arrow right" id="right-1" onclick="slide(1,1)">›</div>
+    </div>
+    <div class="dots" id="dots-1">
+      <div class="dot active" onclick="goTo(1,0)"></div>
+      <div class="dot" onclick="goTo(1,1)"></div>
+      <div class="dot" onclick="goTo(1,2)"></div>
+    </div>
+
+    <div class="post-body">
+      <div class="post-title">警告！这 3 件事让你的 Claude Code 白装了</div>
+      <div class="post-text">装上了 Claude Code，但一直用不起来？
+大概率是这 3 个问题 👇
+
+❌ 没配 API，只装了壳子
+❌ 在错误的目录里召唤 Claude
+❌ 什么都想让它一次学会
+
+token 换时间，这是用 Claude Code 最重要的心态...</div>
+      <span class="read-more">展开全文 ∨</span>
+      <div class="hashtags">
+        <span class="hashtag">#Claude Code避坑</span>
+        <span class="hashtag">#AI工具</span>
+        <span class="hashtag">#出海干货</span>
+      </div>
+    </div>
+
+    <div class="post-actions">
+      <div class="action"><span class="icon">❤️</span> 3.1k</div>
+      <div class="action"><span class="icon">⭐</span> 2.6k</div>
+      <div class="action"><span class="icon">💬</span> 512</div>
+      <div class="action-spacer"></div>
+      <div class="action"><span class="icon">↗️</span></div>
+    </div>
+
+    <div class="comments">
+      <div class="comment">
+        <div class="comment-avatar" style="background:#a29bfe">申</div>
+        <div class="comment-content">
+          <div class="comment-user">申申</div>
+          <div class="comment-text">cd空格再拖！这个技巧救了我，Windows用户必看</div>
+        </div>
+        <div class="comment-like"><span class="icon">🤍</span>142</div>
+      </div>
+      <div class="comment">
+        <div class="comment-avatar" style="background:#fd79a8">V</div>
+        <div class="comment-content">
+          <div class="comment-user">Vivian-T</div>
+          <div class="comment-text">完美，终于搞定了！感谢分享 🙌</div>
+        </div>
+        <div class="comment-like"><span class="icon">🤍</span>76</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 帖子三 -->
+  <div class="post" id="post-2">
+    <div class="post-header">
+      <div class="avatar">T</div>
+      <div class="user-info">
+        <div class="username">Terry_超大只猩猩</div>
+        <div class="post-time">3小时前 · 深圳</div>
+      </div>
+      <button class="follow-btn">+ 关注</button>
+    </div>
+
+    <div class="slider-wrap" id="slider-2">
+      <div class="slides" id="slides-2">
+        <div class="slide"><iframe src="篇三-图1-封面.html" id="iframe-2-0"></iframe></div>
+        <div class="slide"><iframe src="篇三-图2-四步流程.html" id="iframe-2-1"></iframe></div>
+        <div class="slide"><iframe src="篇三-图3-真实反馈.html" id="iframe-2-2"></iframe></div>
+      </div>
+      <div class="slide-counter" id="counter-2">1 / 3</div>
+      <div class="arrow left hidden" id="left-2" onclick="slide(2,-1)">‹</div>
+      <div class="arrow right" id="right-2" onclick="slide(2,1)">›</div>
+    </div>
+    <div class="dots" id="dots-2">
+      <div class="dot active" onclick="goTo(2,0)"></div>
+      <div class="dot" onclick="goTo(2,1)"></div>
+      <div class="dot" onclick="goTo(2,2)"></div>
+    </div>
+
+    <div class="post-body">
+      <div class="post-title">不懂代码，也能用 Claude Code 自动化出海工作流</div>
+      <div class="post-text">我见过最让人上瘾的一幕：
+
+一个完全不懂代码的跨境人
+用自然语言，让 Claude Code 帮她：
+- 自动安装插件
+- 新建飞书多维表格
+- 生成 KOL 考核方案
+
+全程没写一行代码
+她说：「实在不行就让他自己干」
+然后它真的干完了 🤯</div>
+      <span class="read-more">展开全文 ∨</span>
+      <div class="hashtags">
+        <span class="hashtag">#零基础AI</span>
+        <span class="hashtag">#Claude Code</span>
+        <span class="hashtag">#跨境自动化</span>
+        <span class="hashtag">#出海工具</span>
+      </div>
+    </div>
+
+    <div class="post-actions">
+      <div class="action"><span class="icon">❤️</span> 4.2k</div>
+      <div class="action"><span class="icon">⭐</span> 3.5k</div>
+      <div class="action"><span class="icon">💬</span> 628</div>
+      <div class="action-spacer"></div>
+      <div class="action"><span class="icon">↗️</span></div>
+    </div>
+
+    <div class="comments">
+      <div class="comment">
+        <div class="comment-avatar" style="background:#00b894">金</div>
+        <div class="comment-content">
+          <div class="comment-user">金龙</div>
+          <div class="comment-text">比我投广告ROAS 5还高兴，真的上瘾了！</div>
+        </div>
+        <div class="comment-like"><span class="icon">🤍</span>203</div>
+      </div>
+      <div class="comment">
+        <div class="comment-avatar" style="background:#e17055">W</div>
+        <div class="comment-content">
+          <div class="comment-user">Winnie🍂</div>
+          <div class="comment-text">一个字：好玩！Claude Code 就是这样让人上瘾</div>
+        </div>
+        <div class="comment-like"><span class="icon">🤍</span>167</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // 每个帖子的当前页
+  const state = { 0: 0, 1: 0, 2: 0 };
+  const total = { 0: 3, 1: 3, 2: 3 };
+
+  // 计算 iframe 缩放比例
+  function resizeIframes() {
+    document.querySelectorAll('.slider-wrap').forEach(wrap => {
+      const w = wrap.offsetWidth;
+      const scale = w / 1080;
+      wrap.querySelectorAll('iframe').forEach(iframe => {
+        iframe.style.transform = `scale(${scale})`;
+      });
+      wrap.style.height = w + 'px';
+    });
+  }
+
+  window.addEventListener('load', resizeIframes);
+  window.addEventListener('resize', resizeIframes);
+
+  function updateSlider(postId) {
+    const cur = state[postId];
+    const tot = total[postId];
+
+    // 移动
+    document.getElementById('slides-' + postId).style.transform = `translateX(-${cur * 100}%)`;
+
+    // 计数
+    document.getElementById('counter-' + postId).textContent = `${cur + 1} / ${tot}`;
+
+    // 箭头
+    document.getElementById('left-' + postId).classList.toggle('hidden', cur === 0);
+    document.getElementById('right-' + postId).classList.toggle('hidden', cur === tot - 1);
+
+    // 点点
+    const dots = document.getElementById('dots-' + postId).querySelectorAll('.dot');
+    dots.forEach((d, i) => d.classList.toggle('active', i === cur));
+  }
+
+  function slide(postId, dir) {
+    const cur = state[postId];
+    const next = cur + dir;
+    if (next < 0 || next >= total[postId]) return;
+    state[postId] = next;
+    updateSlider(postId);
+  }
+
+  function goTo(postId, idx) {
+    state[postId] = idx;
+    updateSlider(postId);
+  }
+
+  function scrollToPost(idx) {
+    document.getElementById('post-' + idx).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.querySelectorAll('.nav-item').forEach((el, i) => el.classList.toggle('active', i === idx));
+  }
+
+  // 滚动时高亮导航
+  window.addEventListener('scroll', () => {
+    [0, 1, 2].forEach(i => {
+      const el = document.getElementById('post-' + i);
+      const rect = el.getBoundingClientRect();
+      if (rect.top <= 200 && rect.bottom >= 200) {
+        document.querySelectorAll('.nav-item').forEach((nav, j) => nav.classList.toggle('active', j === i));
+      }
+    });
+  });
+</script>
+</body>
+</html>
